@@ -70,8 +70,8 @@ Use this protocol whenever the trigger matrix says to ask.
 
 The `ask_user` tool accepts an optional `displayMode` parameter:
 
-- `"overlay"` *(default)*: centered modal; covers the conversation underneath.
-- `"inline"`: rendered in the conversation flow; preceding messages stay visible.
+- `"inline"` *(default)*: rendered in the conversation flow; preceding messages stay visible.
+- `"overlay"`: centered modal; covers the conversation underneath.
 
 Guidance:
 

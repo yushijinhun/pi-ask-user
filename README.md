@@ -18,7 +18,7 @@ High-quality video: [ask-user-demo.mp4](https://github.com/edlsh/pi-ask-user/blo
 - User-toggleable extra context on structured selections
 - Context display support
 - Responsive context collapse that keeps the question and choices visible on small terminals without discarding full context
-- Configurable display mode: `overlay` (modal, default) or `inline` (rendered directly in the flow)
+- Configurable display mode: `inline` (in the conversation by default) or `overlay` (centered modal)
 - Runtime overlay toggle: press the configured overlay-toggle key (`alt+o` by default, configurable per call, via env var, or in `ask-user.json`) while the prompt is open to temporarily hide/show the popup so you can read prior agent output, then press it again to bring it back
 - Pi-TUI-aligned keybinding and editor behavior
 - Custom TUI rendering for tool calls and results
@@ -124,8 +124,8 @@ The registered tool name is:
 | `options` | `{title, description?}[]?` | `[]` | Multiple-choice options. The schema is a flat object shape (no `anyOf`, which some provider proxies strip or reject); plain strings and common alias keys (`label`, `text`, `value`, `name`, `option`) are still accepted at runtime |
 | `allowMultiple` | `boolean?` | `false` | Enable multi-select mode |
 | `allowFreeform` | `boolean?` | `true` | Add a "Type something" freeform option (in multi-select, custom text entered while options are ticked is returned alongside those ticks as `kind: "combined"`) |
-| `allowComment` | `boolean?` | env var, settings file, or `false` | Expose a user-toggleable extra-context option in the custom UI (`ctrl+g` or the toggle row) and collect an optional comment in fallback dialogs |
-| `displayMode` | `"overlay" \| "inline"?` | env var, settings file, or `"overlay"` | Controls custom UI rendering: `overlay` shows the centered modal (current behavior), `inline` renders without overlay framing |
+| `allowComment` | `boolean?` | env var, settings file, or `true` | Expose a user-toggleable extra-context option in the custom UI (`ctrl+g` or the toggle row) and collect an optional comment in fallback dialogs |
+| `displayMode` | `"overlay" \| "inline"?` | env var, settings file, or `"inline"` | `inline` renders in the conversation, `overlay` shows a centered modal |
 | `singleSelectLayout` | `"auto" \| "list"?` | env var, settings file, or `"auto"` | Use the responsive details pane automatically or always render descriptions below their options |
 | `contextExpanded` | `boolean?` | env var, settings file, or automatic | Override initial expansion of oversized context. By default, context starts expanded whenever the terminal has room for the question, context, and choices, and collapses only on smaller terminals |
 | `overlayToggleKey` | `string?` | env var, settings file, or `"alt+o"` | Shortcut for hiding/showing the overlay popup (overlay mode only). Pi-TUI key spec, e.g. `"alt+o"`, `"ctrl+shift+h"`. Pass `"off"` to disable. |
@@ -229,9 +229,9 @@ Effective order:
 1. Per-call `displayMode` parameter (if provided)
 2. `PI_ASK_USER_DISPLAY_MODE` (if set to `"overlay"` or `"inline"`)
 3. `displayMode` in `ask-user.json`
-4. Fallback default: `"overlay"`
+4. Fallback default: `"inline"`
 
-Unrecognised values are silently ignored and fall back to `"overlay"`.
+Unrecognised values are ignored so the next preference in the list applies.
 
 ### Single-select layout
 
@@ -251,7 +251,7 @@ Effective order:
 1. Per-call `allowComment` parameter (if provided)
 2. `PI_ASK_USER_ALLOW_COMMENT` (`true`, `1`, `yes`, or `on`; corresponding false values are also accepted)
 3. `allowComment` in `ask-user.json`
-4. Fallback default: `false`
+4. Fallback default: `true`
 
 ### Context expansion
 
@@ -303,7 +303,7 @@ While an `ask_user` prompt is open:
 | `tab` / `shift+tab` | Single question: move down/up through the options. Batch: switch to the next/previous question or the review page. |
 | `1`-`4` | Batch review page: jump back to that question. |
 
-If you prefer never to see the overlay, set `displayMode: "inline"` per call or `PI_ASK_USER_DISPLAY_MODE=inline` globally.
+To use a centered modal, set `displayMode: "overlay"` per call or `PI_ASK_USER_DISPLAY_MODE=overlay` globally.
 
 ### Cancellation
 

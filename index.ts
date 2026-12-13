@@ -2823,7 +2823,7 @@ function resolvePromptSettings(params: AskParams): PromptSettings {
       envMode === "overlay" || envMode === "inline" ? envMode : undefined;
    const envSingleSelectLayout = process.env.PI_ASK_USER_SINGLE_SELECT_LAYOUT?.trim().toLowerCase();
    return {
-      displayMode: params.displayMode ?? envDisplayMode ?? settings.displayMode ?? "overlay",
+      displayMode: params.displayMode ?? envDisplayMode ?? settings.displayMode ?? "inline",
       singleSelectLayout: params.singleSelectLayout
          ?? (envSingleSelectLayout === "list" || envSingleSelectLayout === "auto" ? envSingleSelectLayout : undefined)
          ?? settings.singleSelectLayout
@@ -2831,7 +2831,7 @@ function resolvePromptSettings(params: AskParams): PromptSettings {
       allowComment: params.allowComment
          ?? parseBooleanPreference(process.env.PI_ASK_USER_ALLOW_COMMENT)
          ?? settings.allowComment
-         ?? false,
+         ?? true,
       contextExpanded: params.contextExpanded
          ?? parseBooleanPreference(process.env.PI_ASK_USER_CONTEXT_EXPANDED)
          ?? settings.contextExpanded,
@@ -3326,7 +3326,7 @@ export default function(pi: ExtensionAPI) {
             Type.Boolean({ description: "Allow freeform reply (default: true)" }),
          ),
          allowComment: Type.Optional(
-            Type.Boolean({ description: "Optional comment after selecting options (default: user setting or false)" }),
+            Type.Boolean({ description: "Optional comment after selecting options (default: user setting or true)" }),
          ),
       }),
 
