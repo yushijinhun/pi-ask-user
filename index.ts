@@ -2823,7 +2823,7 @@ function resolvePromptSettings(params: AskParams): PromptSettings {
       envMode === "overlay" || envMode === "inline" ? envMode : undefined;
    const envSingleSelectLayout = process.env.PI_ASK_USER_SINGLE_SELECT_LAYOUT?.trim().toLowerCase();
    return {
-      displayMode: params.displayMode ?? envDisplayMode ?? settings.displayMode ?? "overlay",
+      displayMode: params.displayMode ?? envDisplayMode ?? settings.displayMode ?? "inline",
       singleSelectLayout: params.singleSelectLayout
          ?? (envSingleSelectLayout === "list" || envSingleSelectLayout === "auto" ? envSingleSelectLayout : undefined)
          ?? settings.singleSelectLayout
@@ -2831,7 +2831,7 @@ function resolvePromptSettings(params: AskParams): PromptSettings {
       allowComment: params.allowComment
          ?? parseBooleanPreference(process.env.PI_ASK_USER_ALLOW_COMMENT)
          ?? settings.allowComment
-         ?? false,
+         ?? true,
       contextExpanded: params.contextExpanded
          ?? parseBooleanPreference(process.env.PI_ASK_USER_CONTEXT_EXPANDED)
          ?? settings.contextExpanded,
@@ -3326,11 +3326,11 @@ export default function(pi: ExtensionAPI) {
             Type.Boolean({ description: "Add a freeform text option. Default: true" }),
          ),
          allowComment: Type.Optional(
-            Type.Boolean({ description: "Collect an optional comment after selecting one or more options. Default: PI_ASK_USER_ALLOW_COMMENT env var or allowComment in ~/.pi/agent/ask-user.json (respecting PI_CODING_AGENT_DIR) if set, otherwise false." }),
+            Type.Boolean({ description: "Collect an optional comment after selecting one or more options. Default: PI_ASK_USER_ALLOW_COMMENT env var or allowComment in ~/.pi/agent/ask-user.json (respecting PI_CODING_AGENT_DIR) if set, otherwise true." }),
          ),
          displayMode: Type.Optional(
             StringEnum(["overlay", "inline"] as const, {
-               description: "UI rendering mode. 'overlay' shows a centered modal, 'inline' renders in-place. Default: PI_ASK_USER_DISPLAY_MODE env var, then displayMode in ~/.pi/agent/ask-user.json (respecting PI_CODING_AGENT_DIR), otherwise 'overlay'. Omit to respect the user's configured preference.",
+               description: "UI rendering mode. 'overlay' shows a centered modal, 'inline' renders in-place. Default: PI_ASK_USER_DISPLAY_MODE env var, then displayMode in ~/.pi/agent/ask-user.json (respecting PI_CODING_AGENT_DIR), otherwise 'inline'. Omit to respect the user's configured preference.",
             }),
          ),
          singleSelectLayout: Type.Optional(

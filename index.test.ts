@@ -486,7 +486,7 @@ describe("ask_user", () => {
       });
    });
 
-   test("uses overlay mode by default", async () => {
+   test("uses an overlay when requested", async () => {
       const tool = await setupTool();
       let capturedOptions: any;
 
@@ -495,6 +495,7 @@ describe("ask_user", () => {
          {
             question: "Which option should we use?",
             options: ["A", "B"],
+            displayMode: "overlay",
          },
          undefined,
          undefined,
@@ -514,7 +515,7 @@ describe("ask_user", () => {
       expect(capturedOptions.blocked).toEqual({ kind: "question", message: "Waiting for user response" });
    });
 
-   test("uses non-overlay custom UI when displayMode is inline", async () => {
+   test("uses inline custom UI by default", async () => {
       const tool = await setupTool();
       let capturedOptions: any;
 
@@ -523,7 +524,6 @@ describe("ask_user", () => {
          {
             question: "Which option should we use?",
             options: ["A", "B"],
-            displayMode: "inline",
          },
          undefined,
          undefined,
@@ -644,7 +644,7 @@ describe("ask_user", () => {
    });
 
    test("uses PI_ASK_USER_DISPLAY_MODE env var when call-level displayMode is omitted", async () => {
-      stubEnv("PI_ASK_USER_DISPLAY_MODE", "inline");
+      stubEnv("PI_ASK_USER_DISPLAY_MODE", "overlay");
       const tool = await setupTool();
       let capturedOptions: any;
 
@@ -667,11 +667,11 @@ describe("ask_user", () => {
          },
       );
 
-      expect(capturedOptions).toEqual({ blocked: { kind: "question", message: "Waiting for user response" } });
+      expect(capturedOptions.overlay).toBe(true);
    });
 
    test("normalizes PI_ASK_USER_DISPLAY_MODE before applying it", async () => {
-      stubEnv("PI_ASK_USER_DISPLAY_MODE", " INLINE ");
+      stubEnv("PI_ASK_USER_DISPLAY_MODE", " OVERLAY ");
       const tool = await setupTool();
       let capturedOptions: unknown;
 
@@ -691,7 +691,7 @@ describe("ask_user", () => {
          },
       );
 
-      expect(capturedOptions).toEqual({ blocked: { kind: "question", message: "Waiting for user response" } });
+      expect(capturedOptions).toMatchObject({ overlay: true });
    });
 
    test("call-level displayMode overrides PI_ASK_USER_DISPLAY_MODE env var", async () => {
@@ -722,7 +722,7 @@ describe("ask_user", () => {
       expect(capturedOptions.overlay).toBe(true);
    });
 
-   test("ignores unrecognised PI_ASK_USER_DISPLAY_MODE value and falls back to overlay", async () => {
+   test("ignores unrecognised PI_ASK_USER_DISPLAY_MODE value and falls back to inline", async () => {
       stubEnv("PI_ASK_USER_DISPLAY_MODE", "fullscreen");
       const tool = await setupTool();
       let capturedOptions: any;
@@ -746,7 +746,7 @@ describe("ask_user", () => {
          },
       );
 
-      expect(capturedOptions.overlay).toBe(true);
+      expect(capturedOptions).toEqual({ blocked: { kind: "question", message: "Waiting for user response" } });
    });
 
    describe("overlay hide/show toggle (alt+o)", () => {
@@ -781,7 +781,7 @@ describe("ask_user", () => {
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"] },
+            { question: "Q", options: ["A"], displayMode: "overlay" },
             undefined,
             undefined,
             {
@@ -839,7 +839,7 @@ describe("ask_user", () => {
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"] },
+            { question: "Q", options: ["A"], displayMode: "overlay" },
             undefined,
             undefined,
             {
@@ -884,7 +884,7 @@ describe("ask_user", () => {
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"] },
+            { question: "Q", options: ["A"], displayMode: "overlay" },
             undefined,
             undefined,
             {
@@ -915,7 +915,7 @@ describe("ask_user", () => {
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"] },
+            { question: "Q", options: ["A"], displayMode: "overlay" },
             undefined,
             undefined,
             {
@@ -947,7 +947,7 @@ describe("ask_user", () => {
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"], overlayToggleKey: "alt+h" },
+            { question: "Q", options: ["A"], displayMode: "overlay", overlayToggleKey: "alt+h" },
             undefined,
             undefined,
             {
@@ -985,7 +985,7 @@ describe("ask_user", () => {
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"] },
+            { question: "Q", options: ["A"], displayMode: "overlay" },
             undefined,
             undefined,
             {
@@ -1019,7 +1019,7 @@ describe("ask_user", () => {
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"], overlayToggleKey: "alt+x" },
+            { question: "Q", options: ["A"], displayMode: "overlay", overlayToggleKey: "alt+x" },
             undefined,
             undefined,
             {
@@ -1051,7 +1051,7 @@ describe("ask_user", () => {
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"], overlayToggleKey: "off" },
+            { question: "Q", options: ["A"], displayMode: "overlay", overlayToggleKey: "off" },
             undefined,
             undefined,
             {
@@ -1077,7 +1077,7 @@ describe("ask_user", () => {
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"], overlayToggleKey: "++bad++" },
+            { question: "Q", options: ["A"], displayMode: "overlay", overlayToggleKey: "++bad++" },
             undefined,
             undefined,
             {
@@ -1278,6 +1278,7 @@ describe("ask_user", () => {
             question: "Which option should we use?",
             options: ["A", "B"],
             allowFreeform: true,
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -1396,6 +1397,7 @@ describe("ask_user", () => {
             question: "Which option should we use?",
             options: ["Alpha", "Beta", "Gamma"],
             allowFreeform: false,
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -1790,6 +1792,7 @@ describe("ask_user", () => {
             question: "Which option should we use?",
             options: ["Alpha", "Beta"],
             allowFreeform: true,
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -1838,6 +1841,8 @@ describe("ask_user", () => {
             question: "Which option should we use?",
             options: ["Alpha", "Beta"],
             allowFreeform: true,
+            allowComment: false,
+            displayMode: "overlay",
          },
          undefined,
          undefined,
@@ -1979,6 +1984,7 @@ describe("ask_user", () => {
             question: "Which option should we use?",
             options: ["Alpha", "Beta"],
             allowFreeform: true,
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -2054,6 +2060,8 @@ describe("ask_user", () => {
                question: "Which deployment strategy should we use?",
                context: "Decision-critical context detail. ".repeat(80),
                options: ["Alpha", "Beta"],
+               displayMode: "overlay",
+               allowComment: false,
             },
             undefined,
             undefined,
@@ -2152,6 +2160,8 @@ describe("ask_user", () => {
                question: "Which option should we use?",
                context: "Context detail. ".repeat(80),
                options: ["Alpha", "Beta"],
+               displayMode: "overlay",
+               allowComment: false,
                ...params,
             },
             undefined,
@@ -2201,6 +2211,8 @@ describe("ask_user", () => {
                question: "Which option should we use?",
                context: "Context detail. ".repeat(80),
                options: ["Alpha", "Beta"],
+               displayMode: "overlay",
+               allowComment: false,
             },
             undefined,
             undefined,
@@ -2297,6 +2309,7 @@ describe("ask_user", () => {
             allowMultiple: true,
             allowFreeform: true,
             allowComment: true,
+            displayMode: "overlay",
          },
          undefined,
          undefined,
@@ -2347,6 +2360,8 @@ describe("ask_user", () => {
             question,
             context,
             options: ["Alpha", "Beta"],
+            displayMode: "overlay",
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -2393,6 +2408,8 @@ describe("ask_user", () => {
             context: "Short context that should give way to the editor once freeform mode is active.",
             options: ["Alpha", "Beta"],
             allowFreeform: true,
+            displayMode: "overlay",
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -2441,6 +2458,8 @@ describe("ask_user", () => {
             context: "Long overlay context so the prompt pane has scrollable overflow.",
             options: ["Alpha", "Beta"],
             allowFreeform: true,
+            displayMode: "overlay",
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -2604,6 +2623,7 @@ describe("ask_user", () => {
             context: Array.from({ length: 20 }, (_, index) => `Inline context line ${index}`).join("\n"),
             options: ["Alpha", "Beta"],
             displayMode: "inline",
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -2693,6 +2713,7 @@ describe("ask_user", () => {
             question: "Pick one",
             context: "Long context detail. ".repeat(80),
             options: ["Alpha", "Beta"],
+            displayMode: "overlay",
             overlayToggleKey: "ctrl+e",
          },
          undefined,
@@ -3006,6 +3027,7 @@ describe("ask_user", () => {
             options: ["Cheese", "Olives"],
             allowMultiple: true,
             allowFreeform: true,
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -3140,6 +3162,7 @@ describe("ask_user", () => {
             options: ["Cheese", "Olives"],
             allowMultiple: true,
             allowFreeform: true,
+            allowComment: false,
          },
          undefined,
          undefined,
@@ -3261,6 +3284,7 @@ describe("ask_user", () => {
                   { option: "E" },
                ],
                allowFreeform: false,
+               allowComment: false,
             },
             undefined,
             undefined,
@@ -3434,6 +3458,7 @@ describe("ask_user", () => {
                question: "Pick a color",
                options: ["Red", "Blue"],
                allowFreeform: false,
+               allowComment: false,
             },
             undefined,
             undefined,
@@ -3468,6 +3493,7 @@ describe("ask_user", () => {
                question: "Pick a color",
                options: ["Red", "Blue"],
                allowFreeform: true,
+               allowComment: false,
             },
             undefined,
             undefined,
@@ -3533,6 +3559,7 @@ describe("ask_user", () => {
                question: "Pick colors",
                options: ["Red", "Blue", "Green"],
                allowMultiple: true,
+               allowComment: false,
             },
             undefined,
             undefined,
@@ -3557,7 +3584,7 @@ describe("ask_user", () => {
          expect(inputTitle).toContain("3. Green");
       });
 
-      test("single-select can collect an optional comment after choosing an option", async () => {
+      test("single-select offers an optional comment by default", async () => {
          const tool = await setupTool();
          let inputCalls = 0;
 
@@ -3566,7 +3593,6 @@ describe("ask_user", () => {
             {
                question: "Pick a color",
                options: ["Red", "Blue"],
-               allowComment: true,
             },
             undefined,
             undefined,
@@ -3836,7 +3862,7 @@ describe("cancellation correctness", () => {
       const tool = await setupTool();
       const controller = new AbortController();
       const result = await tool.execute(
-         "id", { question: "Pick", options: ["A"] }, controller.signal, undefined,
+         "id", { question: "Pick", options: ["A"], allowComment: false }, controller.signal, undefined,
          { hasUI: true, ui: {
             custom: async () => undefined,
             select: async () => {
@@ -4083,6 +4109,7 @@ test("top-level single-question fields sent with questions are ignored (#88)", a
       const result = await tool.execute(
          "id",
          {
+            allowComment: false,
             questions: [
                { question: "Pick one", options: [{ label: "A" }, { label: "B" }], allowFreeform: false },
                { question: "Pick many", options: ["X", "Y", "Z"], allowMultiple: true },
@@ -4321,7 +4348,7 @@ test("top-level single-question fields sent with questions are ignored (#88)", a
          const opened = new Promise<void>((resolve) => { secondOpened = resolve; });
          const execution = tool.execute(
             "id",
-            { questions: [{ question: "First?", options: ["A"] }, { question: "Second?", options: ["B"] }], timeout: 1000 },
+            { questions: [{ question: "First?", options: ["A"] }, { question: "Second?", options: ["B"] }], allowComment: false, timeout: 1000 },
             undefined,
             undefined,
             { hasUI: true, ui: {
@@ -4431,9 +4458,9 @@ test("top-level single-question fields sent with questions are ignored (#88)", a
       }
 
       test("uses ask-user.json displayMode when the env var and call-level value are unset", async () => {
-         stubSettingsFile(JSON.stringify({ displayMode: "inline" }));
+         stubSettingsFile(JSON.stringify({ displayMode: "overlay" }));
          const capturedOptions = await executeWithCapturedOptions({});
-         expect(capturedOptions).toEqual({ blocked: { kind: "question", message: "Waiting for user response" } });
+         expect(capturedOptions.overlay).toBe(true);
       });
 
       test("PI_ASK_USER_DISPLAY_MODE env var overrides ask-user.json", async () => {
@@ -4449,10 +4476,10 @@ test("top-level single-question fields sent with questions are ignored (#88)", a
          expect(capturedOptions.overlay).toBe(true);
       });
 
-      test("ignores unrecognised ask-user.json displayMode and falls back to overlay", async () => {
+      test("ignores unrecognised ask-user.json displayMode and falls back to inline", async () => {
          stubSettingsFile(JSON.stringify({ displayMode: "fullscreen" }));
          const capturedOptions = await executeWithCapturedOptions({});
-         expect(capturedOptions.overlay).toBe(true);
+         expect(capturedOptions).toEqual({ blocked: { kind: "question", message: "Waiting for user response" } });
       });
 
       test("malformed ask-user.json fails the call with the file path", async () => {
@@ -4515,7 +4542,7 @@ test("top-level single-question fields sent with questions are ignored (#88)", a
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"] },
+            { question: "Q", options: ["A"], displayMode: "overlay" },
             undefined,
             undefined,
             {
@@ -4554,7 +4581,7 @@ test("top-level single-question fields sent with questions are ignored (#88)", a
 
          await tool.execute(
             "tool-call-id",
-            { question: "Q", options: ["A"] },
+            { question: "Q", options: ["A"], displayMode: "overlay" },
             undefined,
             undefined,
             {
